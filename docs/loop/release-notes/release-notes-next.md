@@ -2,6 +2,11 @@
 
 #### New Features
 
+* `loop static listaddresses` lists saved addresses, including unfunded
+  addresses, with their labels, wallet key locators and expiry. Repeat
+  `--label` to match any exact label. Add `--include-deposits` to list each
+  address's visible deposits and `--filter` to select a deposit state.
+
 * `SuggestSwaps` (`loop suggestswaps`) now works as a dry run for easy
   autoloop. When easy autoloop is enabled it returns the Loop Out that easy
   autoloop would make next, or sets the new `easy_autoloop_reason` field to the
@@ -30,7 +35,27 @@
 
 #### Breaking Changes
 
+* Easy autoloop for bitcoin now respects the client's minimum and maximum
+  swap amounts (`loop setparams --minamt/--maxamt`). Before, it only used the
+  server's limits. A node with a minimum above the server's now waits for a
+  larger excess over its target, and makes fewer, larger swaps. Retries after
+  a failed payment stop at that minimum. As with autoloop rules, easy autoloop
+  stops with an error while these amounts are outside the server's limits. It
+  also stops with an error while they leave no size that the server allows,
+  such as a `--minamt` above the server's maximum.
+
+* Easy autoloop for bitcoin now caps each Loop Out to the amount whose fee
+  limit fits into what is left of the autoloop fee budget, and waits while
+  that is below the minimum swap size. Before, it only checked that some
+  budget was left, so a single swap could go over the budget. The fee limit
+  leaves out the allowance for edge-case miner fees, so a swap that pays such
+  a miner fee can still go over the budget. While a swap is in flight, its
+  hold on the budget includes that allowance, as before.
+
 #### Bug Fixes
+
+* `loop static listdeposits` now reports an error for unrecognized deposit
+  states, including `--filter failed`, which previously listed every state.
 
 * Fix a deadlock in the static address loop-in, withdrawal and open channel
   managers. If the caller of a request stopped waiting before the manager

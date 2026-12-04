@@ -92,7 +92,7 @@ Similarly, `loop static listdeposits` will show you all available and completed 
 
 You are also able to use your static Loop In Address as a regular onchain wallet. As any static address deposit is just a pay-to-taproot output, transactions from these addresses are not more or less expensive than transactions from your internal LND wallet. The command `loop static withdraw` allows you to spend any amounts to a specified address.
 
-You can perform the swap into your Lightning channel balance with `loop static in`. You will be able to select which UTXOs to swap, how much to swap and optionally which channel you wish the payment to arrive in.
+You can perform the swap into your Lightning channel balance with `loop static in`. You will be able to select which UTXOs to swap, how much to swap and optionally which channel you wish the payment to arrive in. Use the `--fast` flag only when swapping a fraction of your available balance or utxo if you want to swap the remaining balance shortly after.
 
 ```
 {
